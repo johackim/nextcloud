@@ -79,6 +79,17 @@ class S3Test extends ObjectStoreTestCase {
 		$this->assertEquals(file_get_contents(__FILE__), stream_get_contents($result));
 	}
 
+	public function testListObjectsReturnsFullKeys(): void {
+		$this->cleanupAfter('listtest/urn:oid:1');
+
+		$s3 = $this->getInstance();
+		$s3->writeObject('listtest/urn:oid:1', $this->stringToStream('foo'));
+
+		$urns = array_column(iterator_to_array($s3->listObjects('listtest/'), false), 'urn');
+
+		$this->assertSame(['listtest/urn:oid:1'], $urns);
+	}
+
 	public function testSeek(): void {
 		$this->cleanupAfter('seek');
 

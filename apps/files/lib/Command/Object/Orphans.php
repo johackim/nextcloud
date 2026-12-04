@@ -60,12 +60,12 @@ class Orphans {
 			$output->writeln('<error>Configured object store does currently not support listing objects</error>');
 			return ExitCode::Failure;
 		}
-		$prefixLength = strlen('urn:oid:');
+		$prefix = $this->objectUtils->getObjectPrefix();
 
-		$objects = $objectStore->listObjects('urn:oid:');
-		$orphans = new \CallbackFilterIterator($objects, function (array $object) use ($prefixLength) {
-			$fileId = (int)substr($object['urn'], $prefixLength);
-			return !$this->fileIdInDb($fileId);
+		$objects = $objectStore->listObjects($prefix);
+		$orphans = new \CallbackFilterIterator($objects, function (array $object) use ($prefix) {
+			$fileId = substr($object['urn'], strlen($prefix));
+			return ctype_digit($fileId) && !$this->fileIdInDb((int)$fileId);
 		});
 
 		$orphans = $this->objectUtils->formatObjects($orphans, $outputFormat === OutputFormat::Plain);

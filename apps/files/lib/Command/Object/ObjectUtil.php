@@ -71,15 +71,20 @@ class ObjectUtil {
 		return $store;
 	}
 
+	public function getObjectPrefix(): string {
+		return $this->getObjectStoreConfig()['arguments']['objectPrefix'] ?? 'urn:oid:';
+	}
+
 	/**
 	 * Check if an object is referenced in the database
 	 */
 	public function objectExistsInDb(string $object): int|false {
-		if (!str_starts_with($object, 'urn:oid:')) {
+		$prefix = $this->getObjectPrefix();
+		if (!str_starts_with($object, $prefix)) {
 			return false;
 		}
 
-		$fileId = (int)substr($object, strlen('urn:oid:'));
+		$fileId = (int)substr($object, strlen($prefix));
 		$query = $this->connection->getQueryBuilder();
 		$query->select('fileid')
 			->from('filecache')
